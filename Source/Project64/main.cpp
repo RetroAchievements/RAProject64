@@ -33,6 +33,14 @@ int WINAPI WinMain(HINSTANCE /*hInstance*/, HINSTANCE /*hPrevInstance*/, LPSTR /
         g_Debugger = &Debugger;
         g_Plugins->SetRenderWindows(&MainWindow, &HiddenWindow);
         Notify().SetMainWindow(&MainWindow);
+        MainWindow.Show(true);
+
+#ifdef RETROACHIEVEMENTS
+        // Initialize RetroAchievements before loading any command-line ROM so the
+        // game can be identified and activated when it is loaded.
+        RA_Init(reinterpret_cast<HWND>(MainWindow.GetWindowHandle()));
+#endif
+
         bool isROMLoaded = false;
 
         if (CDebuggerUI::HaveDebugger())
@@ -96,10 +104,6 @@ int WINAPI WinMain(HINSTANCE /*hInstance*/, HINSTANCE /*hPrevInstance*/, LPSTR /
                 MainWindow.Show(true);
             }
         }
-
-#ifdef RETROACHIEVEMENTS
-        RA_Init(reinterpret_cast<HWND>(MainWindow.GetWindowHandle()));
-#endif
 
         WriteTrace(TraceUserInterface, TraceDebug, "Entering message loop");
         MainWindow.ProcessAllMessages();
