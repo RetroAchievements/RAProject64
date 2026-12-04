@@ -655,6 +655,15 @@ bool CN64Rom::LoadN64Image(const char * FileLoc, bool LoadBootCodeOnly)
             g_Notify->DisplayMessage(5, MSG_BYTESWAP);
             ByteSwapRom();
 
+#ifdef RETROACHIEVEMENTS
+            if (!LoadBootCodeOnly)
+            {
+                CalculateCicChip();
+                if (!IsLoadedRomDDIPL())
+                    RA_IdentifyGame(ZipFileName.c_str(), m_ROMImage, m_RomFileSize);
+            }
+#endif
+
             // Protect the memory so that it can't be written to
             ProtectMemory(m_ROMImage, m_RomFileSize, MEM_READONLY);
             Loaded7zFile = true;
